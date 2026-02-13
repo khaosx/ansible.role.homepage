@@ -1,0 +1,9 @@
+{% for service_group in homepage_services %}
+- {{ service_group.group }}:
+{% for item in service_group['items'] %}
+    - {{ item.name }}:
+        icon: "{{ item.icon }}"
+        href: "{{ item.href }}"
+        description: "{{ item.description }}"
+{% endfor %}
+{% endfor %}

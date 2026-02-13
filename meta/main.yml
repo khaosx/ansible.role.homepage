@@ -1,0 +1,17 @@
+---
+galaxy_info:
+  role_name: homepage
+  namespace: khaosx
+  author: Kris
+  description: Deploy the gethomepage.dev dashboard via Docker Compose on Ubuntu.
+  license: MIT
+  min_ansible_version: "2.15"
+  platforms:
+    - name: Ubuntu
+  galaxy_tags:
+    - dashboard
+    - homepage
+    - docker
+    - ubuntu
+
+dependencies: []

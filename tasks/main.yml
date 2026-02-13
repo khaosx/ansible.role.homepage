@@ -1,0 +1,61 @@
+---
+- name: Deploy and manage Homepage
+  when: homepage_enabled
+  block:
+    - name: Preflight | Ensure Docker Engine is installed
+      ansible.builtin.command:
+        cmd: docker --version
+      changed_when: false
+
+    - name: Preflight | Ensure Docker Compose plugin is installed
+      ansible.builtin.command:
+        cmd: docker compose version
+      changed_when: false
+
+    - name: Ensure Homepage stack directories exist
+      ansible.builtin.file:
+        path: "{{ item }}"
+        state: directory
+        owner: root
+        group: root
+        mode: "0755"
+      loop: "{{ homepage_dirs }}"
+
+    - name: UFW | install and allow homepage profile
+      ansible.builtin.import_role:
+        name: ufw_profiles
+      vars:
+        ufw_profiles_catalog: "{{ homepage_ufw_profiles_catalog }}"
+        ufw_profiles_allow_applications: "{{ homepage_ufw_allow_applications }}"
+      when: homepage_ufw_allow_applications | length > 0
+
+    - name: Render Homepage configuration files
+      ansible.builtin.template:
+        src: "{{ item.src }}"
+        dest: "{{ homepage_stack_dir }}/config/{{ item.dest }}"
+        owner: root
+        group: root
+        mode: "0644"
+      loop:
+        - { src: "settings.yaml.j2", dest: "settings.yaml" }
+        - { src: "services.yaml.j2", dest: "services.yaml" }
+        - { src: "bookmarks.yaml.j2", dest: "bookmarks.yaml" }
+        - { src: "widgets.yaml.j2", dest: "widgets.yaml" }
+        - { src: "docker.yaml.j2", dest: "docker.yaml" }
+
+    - name: Render Homepage compose file
+      ansible.builtin.template:
+        src: docker-compose.yml.j2
+        dest: "{{ homepage_stack_dir }}/{{ homepage_compose_filename }}"
+        owner: root
+        group: root
+        mode: "0644"
+
+    - name: Deploy Homepage compose project
+      community.docker.docker_compose_v2:
+        project_src: "{{ homepage_stack_dir }}"
+        project_name: "{{ homepage_project_name }}"
+        files:
+          - "{{ homepage_compose_filename }}"
+        state: present
+        pull: "{{ homepage_compose_pull }}"

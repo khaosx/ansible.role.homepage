@@ -1,0 +1,95 @@
+---
+# defaults/main.yml — homepage
+
+homepage_enabled: true
+
+# Project paths
+homepage_project_name: "homepage"
+homepage_stacks_dir: "/opt/stacks"
+homepage_stack_dir: "{{ homepage_stacks_dir }}/{{ homepage_project_name }}"
+homepage_compose_filename: "docker-compose.yml"
+
+# Deploy behavior
+homepage_compose_pull: "always"
+homepage_restart_policy: "unless-stopped"
+
+# Container settings
+homepage_image: "ghcr.io/gethomepage/homepage:latest"
+homepage_container_name: "homepage"
+homepage_port: 3000
+homepage_timezone: "{{ site_timezone | default('UTC') }}"
+homepage_allowed_hosts: "{{ inventory_hostname }}.{{ site_domain | default('localdomain') }},localhost,127.0.0.1"
+homepage_use_docker_integration: true
+
+# Networks
+homepage_network_core_name: "core"
+homepage_network_proxy_name: "proxy"
+homepage_network_core_external: true
+homepage_network_proxy_external: true
+
+# UI configuration
+homepage_title: "Concierge"
+homepage_description: "Unified interface for infrastructure services"
+
+homepage_services:
+  - group: "Notifications"
+    items:
+      - name: "Apprise API"
+        icon: "sh-apprise"
+        href: "http://{{ inventory_hostname }}.{{ site_domain }}:{{ notification_stack_apprise_port | default(8000) }}"
+        description: "Notification gateway"
+      - name: "Mailrise SMTP"
+        icon: "mdi-email-fast"
+        href: "http://{{ inventory_hostname }}.{{ site_domain }}"
+        description: "SMTP-to-Apprise bridge on port {{ notification_stack_mailrise_smtp_port | default(8025) }}"
+  - group: "Documents"
+    items:
+      - name: "Paperless"
+        icon: "mdi-file-document-multiple"
+        href: "https://docubot.{{ site_domain }}"
+        description: "Document management"
+
+  - group: "Collaboration"
+    items:
+      - name: "Zulip"
+        icon: "mdi-chat-processing"
+        href: "http://{{ inventory_hostname }}.{{ site_domain }}:{{ zulip_http_port | default(8090) }}"
+        description: "Team chat"
+
+homepage_bookmarks:
+  - group: "Admin"
+    items:
+      - name: "Proxmox"
+        abbr: "PX"
+        href: "https://proxmox-01.{{ site_domain }}:8006"
+      - name: "Portainer"
+        abbr: "PT"
+        href: "https://portainer.{{ site_domain }}"
+
+homepage_widgets:
+  - search:
+      provider: duckduckgo
+      target: _blank
+  - resources:
+      cpu: true
+      memory: true
+      disk: "/"
+  - datetime:
+      text_size: xl
+      format:
+        timeStyle: short
+        dateStyle: short
+
+homepage_dirs:
+  - "{{ homepage_stack_dir }}"
+  - "{{ homepage_stack_dir }}/config"
+
+# UFW profiles (role-owned)
+homepage_ufw_profiles_catalog:
+  - name: Homepage
+    title: "Homepage Dashboard"
+    description: "Service dashboard UI"
+    ports:
+      - "{{ homepage_port }}/tcp"
+homepage_ufw_allow_applications:
+  - Homepage

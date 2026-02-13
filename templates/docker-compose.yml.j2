@@ -1,0 +1,26 @@
+services:
+  homepage:
+    image: "{{ homepage_image }}"
+    container_name: "{{ homepage_container_name }}"
+    restart: "{{ homepage_restart_policy }}"
+    ports:
+      - "{{ homepage_port }}:3000"
+    environment:
+      TZ: "{{ homepage_timezone }}"
+      HOMEPAGE_ALLOWED_HOSTS: "{{ homepage_allowed_hosts }}"
+    volumes:
+      - ./config:/app/config
+{% if homepage_use_docker_integration %}
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+{% endif %}
+    networks:
+      - core
+      - proxy
+
+networks:
+  core:
+    external: {{ homepage_network_core_external | bool | lower }}
+    name: {{ homepage_network_core_name }}
+  proxy:
+    external: {{ homepage_network_proxy_external | bool | lower }}
+    name: {{ homepage_network_proxy_name }}
