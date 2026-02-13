@@ -18,7 +18,7 @@ homepage_image: "ghcr.io/gethomepage/homepage:latest"
 homepage_container_name: "homepage"
 homepage_port: 3000
 homepage_timezone: "{{ site_timezone | default('UTC') }}"
-homepage_allowed_hosts: "{{ inventory_hostname }}.{{ site_domain | default('localdomain') }},localhost,127.0.0.1"
+homepage_allowed_hosts: "{{ inventory_hostname }}.{{ site_domain | default('localdomain') }}:3000,homepage.khaosx.io,localhost,127.0.0.1"
 homepage_use_docker_integration: true
 
 # Networks
