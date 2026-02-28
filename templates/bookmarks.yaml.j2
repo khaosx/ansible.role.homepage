@@ -1,3 +1,4 @@
+{{ ansible_managed | comment }}
 {% for bookmark_group in homepage_bookmarks %}
 - {{ bookmark_group.group }}:
 {% for item in bookmark_group['items'] %}

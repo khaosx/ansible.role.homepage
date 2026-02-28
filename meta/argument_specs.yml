@@ -1,0 +1,110 @@
+---
+argument_specs:
+  main:
+    short_description: Deploy the gethomepage.dev dashboard via Docker Compose.
+    options:
+      homepage_enabled:
+        description: Enable or disable role execution.
+        type: bool
+        default: true
+      homepage_project_name:
+        description: Docker Compose project name.
+        type: str
+        default: homepage
+      homepage_stacks_dir:
+        description: Parent directory for stack deployments.
+        type: str
+        default: /opt/stacks
+      homepage_stack_dir:
+        description: Full path to the homepage stack directory.
+        type: str
+        default: "{{ homepage_stacks_dir }}/{{ homepage_project_name }}"
+      homepage_compose_filename:
+        description: Compose file name rendered by the role.
+        type: str
+        default: docker-compose.yml
+      homepage_compose_pull:
+        description: Compose image pull behavior.
+        type: str
+        default: always
+        choices:
+          - always
+          - missing
+          - never
+          - policy
+      homepage_restart_policy:
+        description: Restart policy applied to the homepage container.
+        type: str
+        default: unless-stopped
+      homepage_image:
+        description: Homepage container image reference.
+        type: str
+        default: ghcr.io/gethomepage/homepage:latest
+      homepage_container_name:
+        description: Homepage container name.
+        type: str
+        default: homepage
+      homepage_port:
+        description: Host port bound to container port 3000.
+        type: int
+        default: 3000
+      homepage_timezone:
+        description: Timezone passed into the container.
+        type: str
+        default: "{{ site_timezone | default('UTC') }}"
+      homepage_allowed_hosts:
+        description: Comma-separated host allow-list for Homepage.
+        type: str
+        default: "{{ inventory_hostname }}.{{ site_domain | default('localdomain') }}:3000,homepage.khaosx.io,localhost,127.0.0.1"
+      homepage_use_docker_integration:
+        description: Mount the Docker socket for container status widgets.
+        type: bool
+        default: true
+      homepage_network_core_name:
+        description: External core network name.
+        type: str
+        default: core
+      homepage_network_proxy_name:
+        description: External proxy network name.
+        type: str
+        default: proxy
+      homepage_network_core_external:
+        description: Whether the core network is external.
+        type: bool
+        default: true
+      homepage_network_proxy_external:
+        description: Whether the proxy network is external.
+        type: bool
+        default: true
+      homepage_title:
+        description: Homepage UI title.
+        type: str
+        default: Concierge
+      homepage_description:
+        description: Homepage UI description.
+        type: str
+        default: Unified interface for infrastructure services
+      homepage_services:
+        description: Homepage services configuration list.
+        type: list
+        elements: dict
+      homepage_bookmarks:
+        description: Homepage bookmarks configuration list.
+        type: list
+        elements: dict
+      homepage_widgets:
+        description: Homepage widgets configuration list.
+        type: list
+        elements: dict
+      homepage_dirs:
+        description: Directories created for deployment.
+        type: list
+        elements: str
+      homepage_ufw_profiles_catalog:
+        description: UFW application profile definitions passed to ufw_profiles.
+        type: list
+        elements: dict
+      homepage_ufw_allow_applications:
+        description: UFW profile names to allow.
+        type: list
+        elements: str

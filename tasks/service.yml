@@ -1,0 +1,9 @@
+---
+- name: Service | Deploy homepage compose project
+  community.docker.docker_compose_v2:
+    project_src: "{{ homepage_stack_dir }}"
+    project_name: "{{ homepage_project_name }}"
+    files:
+      - "{{ homepage_compose_filename }}"
+    state: present
+    pull: "{{ homepage_compose_pull }}"

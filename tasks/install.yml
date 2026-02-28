@@ -1,0 +1,27 @@
+---
+- name: Install | Verify Docker Engine is available
+  ansible.builtin.command:
+    cmd: docker --version
+  changed_when: false
+
+- name: Install | Verify Docker Compose plugin is available
+  ansible.builtin.command:
+    cmd: docker compose version
+  changed_when: false
+
+- name: Install | Ensure homepage stack directories exist
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+  loop: "{{ homepage_dirs }}"
+
+- name: Install | Apply UFW homepage profile
+  ansible.builtin.import_role:
+    name: ufw_profiles
+  vars:
+    ufw_profiles_catalog: "{{ homepage_ufw_profiles_catalog }}"
+    ufw_profiles_allow_applications: "{{ homepage_ufw_allow_applications }}"
+  when: homepage_ufw_allow_applications | length > 0

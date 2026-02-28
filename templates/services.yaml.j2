@@ -1,3 +1,4 @@
+{{ ansible_managed | comment }}
 {% for service_group in homepage_services %}
 - {{ service_group.group }}:
 {% for item in service_group['items'] %}

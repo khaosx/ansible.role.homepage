@@ -1,0 +1,24 @@
+---
+- name: Configure | Render homepage YAML configuration files
+  ansible.builtin.template:
+    src: "{{ item.src }}"
+    dest: "{{ homepage_stack_dir }}/config/{{ item.dest }}"
+    owner: root
+    group: root
+    mode: "0644"
+    backup: true
+  loop:
+    - { src: "settings.yaml.j2", dest: "settings.yaml" }
+    - { src: "services.yaml.j2", dest: "services.yaml" }
+    - { src: "bookmarks.yaml.j2", dest: "bookmarks.yaml" }
+    - { src: "widgets.yaml.j2", dest: "widgets.yaml" }
+    - { src: "docker.yaml.j2", dest: "docker.yaml" }
+
+- name: Configure | Render homepage compose file
+  ansible.builtin.template:
+    src: docker-compose.yml.j2
+    dest: "{{ homepage_stack_dir }}/{{ homepage_compose_filename }}"
+    owner: root
+    group: root
+    mode: "0644"
+    backup: true
